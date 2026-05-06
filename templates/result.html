@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagnosis Report</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-hospital"></i>
+                    <span>MedCare</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/" class="nav-item">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="/" class="nav-item active">
+                    <i class="fas fa-file-medical"></i>
+                    <span>Reports</span>
+                </a>
+                <a href="/history" class="nav-item">
+                    <i class="fas fa-history"></i>
+                    <span>History</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Top Header Bar -->
+            <header class="top-header">
+                <div class="header-left">
+                    <button class="menu-toggle"><i class="fas fa-bars"></i></button>
+                    <h2>Diagnosis Report</h2>
+                </div>
+                <div class="header-right">
+                    <span class="ai-badge">🤖 DR. AI</span>
+                    <a href="/" class="back-link">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </a>
+                </div>
+            </header>
+
+            <!-- Report Content -->
+            <div class="dashboard-content report-view">
+                <!-- Report Header -->
+                <div class="report-header-card">
+                    <div class="report-header-icon">
+                        <i class="fas fa-file-medical-alt"></i>
+                    </div>
+                    <div class="report-header-info">
+                        <h1>Medical Diagnosis Report</h1>
+                        <p>Generated: {{ patient_date }}</p>
+                    </div>
+                </div>
+
+                <!-- Patient Information Section -->
+                <div class="report-section-card">
+                    <div class="report-card-header">
+                        <h2><i class="fas fa-user-circle"></i> Patient Information</h2>
+                    </div>
+                    <div class="report-card-body">
+                        <div class="info-grid-2col">
+                            <div class="info-item">
+                                <span class="info-label">Patient Name</span>
+                                <span class="info-value">{{ patient_name }}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Age</span>
+                                <span class="info-value">{{ patient_age }} years old</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Gender</span>
+                                <span class="info-value">{{ patient_gender }}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Report Date</span>
+                                <span class="info-value">{{ patient_date }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Symptoms Section -->
+                <div class="report-section-card">
+                    <div class="report-card-header">
+                        <h2><i class="fas fa-symptoms"></i> Reported Symptoms</h2>
+                    </div>
+                    <div class="report-card-body">
+                        <div class="symptoms-display">
+                            {% if patient_symptoms %}
+                                {% for symptom in patient_symptoms %}
+                                    <div class="symptom-item">
+                                        <i class="fas fa-check-circle"></i>
+                                        <span>{{ symptom|title }}</span>
+                                    </div>
+                                {% endfor %}
+                            {% else %}
+                                <p class="no-data">No symptoms selected</p>
+                            {% endif %}
+                        </div>
+                        {% if patient_symptoms_display %}
+                        <div class="symptoms-list-text">
+                            <strong>Summary:</strong> {{ patient_symptoms_display }}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Analysis Method Section -->
+                <div class="report-section-card">
+                    <div class="report-card-header">
+                        <h2><i class="fas fa-cog"></i> Analysis Method</h2>
+                    </div>
+                    <div class="report-card-body">
+                        <div class="algorithm-display">
+                            <div class="algo-badge">
+                                <i class="fas fa-brain"></i>
+                                <span>{{ algorithm }}</span>
+                            </div>
+                            <p class="algo-description">
+                                {% if algorithm == "BFS" %}
+                                    Breadth-first search algorithm for comprehensive disease mapping
+                                {% elif algorithm == "A*" %}
+                                    A* algorithm for optimized pathfinding diagnosis
+                                {% else %}
+                                    Hill climbing algorithm for iterative improvement
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Diagnosis Results Section -->
+                <div class="report-section-card diagnosis-result-card">
+                    <div class="report-card-header">
+                        <h2><i class="fas fa-stethoscope"></i> Diagnosis Results</h2>
+                    </div>
+                    <div class="report-card-body">
+                        <div class="diagnosis-result-box">
+                            <div class="diagnosis-icon">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <div class="diagnosis-content">
+                                <p class="diagnosis-result-text">{{ result }}</p>
+                                <div class="result-status">
+                                    <span class="status-badge success">
+                                        <i class="fas fa-check-circle"></i> Analysis Complete
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="diagnosis-note">
+                            <strong><i class="fas fa-info-circle"></i> Important Notice:</strong>
+                            <p>This diagnosis report is for informational purposes only and should not be used as a substitute for professional medical advice. Please consult with a qualified healthcare provider for diagnosis and treatment recommendations.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions Section -->
+                <div class="report-actions">
+                    <button class="action-btn print-btn" onclick="window.print()">
+                        <i class="fas fa-print"></i> Print Report
+                    </button>
+                    <a href="/" class="action-btn new-diagnosis-btn">
+                        <i class="fas fa-plus"></i> New Diagnosis
+                    </a>
+                    <a href="/download/{{ diagnosis_id }}" class="action-btn download-btn">
+                        <i class="fas fa-download"></i> Download
+                    </a>
+                    <a href="/history" class="action-btn history-btn">
+                        <i class="fas fa-history"></i> View History
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .back-link {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #6366f1, #ec4899);
+            color: white;
+            text-decoration: none;
+            font-weight: 700;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.3s;
+            border: none;
+        }
+
+        .back-link:hover {
+            transform: translateX(-4px);
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+        }
+
+        .report-view {
+            max-width: 1000px;
+        }
+
+        .report-header-card {
+            background: linear-gradient(135deg, #6366f1 0%, #a78bfa 50%, #ec4899 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            margin-bottom: 32px;
+            box-shadow: 0 8px 32px rgba(99, 102, 241, 0.3);
+        }
+
+        .report-header-icon {
+            font-size: 48px;
+            opacity: 0.9;
+        }
+
+        .report-header-info h1 {
+            font-size: 28px;
+            margin-bottom: 4px;
+        }
+
+        .report-header-info p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .report-section-card {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 24px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        .report-card-header {
+            padding: 20px 24px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(236, 72, 153, 0.1) 100%);
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .report-card-header h2 {
+            font-size: 16px;
+            background: linear-gradient(135deg, #6366f1, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+        }
+
+        .report-card-body {
+            padding: 24px;
+        }
+
+        .info-grid-2col {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .info-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .info-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .symptoms-display {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .symptom-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            background-color: rgba(6, 167, 125, 0.1);
+            border-radius: 8px;
+            border-left: 4px solid var(--success-color);
+        }
+
+        .symptom-item i {
+            color: var(--success-color);
+        }
+
+        .symptom-item span {
+            font-size: 14px;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .symptoms-list-text {
+            padding: 12px;
+            background-color: var(--light-bg);
+            border-radius: 8px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .no-data {
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        .algorithm-display {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .algo-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            width: fit-content;
+            padding: 12px 20px;
+            background: linear-gradient(135deg, rgba(13, 115, 119, 0.1) 0%, rgba(20, 145, 155, 0.1) 100%);
+            border: 2px solid var(--primary-color);
+            border-radius: 8px;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .algo-description {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-left: 0;
+        }
+
+        .diagnosis-result-card {
+            background: linear-gradient(135deg, rgba(6, 167, 125, 0.05) 0%, rgba(13, 115, 119, 0.05) 100%);
+        }
+
+        .diagnosis-result-box {
+            display: flex;
+            gap: 20px;
+            padding: 24px;
+            background: linear-gradient(135deg, rgba(46, 213, 115, 0.05) 0%, rgba(0, 217, 255, 0.05) 100%);
+            border-radius: 8px;
+            border-left: 5px solid var(--success-color);
+            margin-bottom: 16px;
+        }
+
+        .diagnosis-icon {
+            flex-shrink: 0;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #2ed573, #00d9ff);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            box-shadow: 0 4px 15px rgba(46, 213, 115, 0.3);
+        }
+
+        .diagnosis-content {
+            flex: 1;
+        }
+
+        .diagnosis-result-text {
+            font-size: 15px;
+            line-height: 1.6;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+        }
+
+        .result-status {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .status-badge.success {
+            background-color: rgba(6, 167, 125, 0.15);
+            color: var(--success-color);
+        }
+
+        .diagnosis-note {
+            background-color: #fff3e0;
+            border: 1px solid #ffe0b2;
+            border-radius: 8px;
+            padding: 16px;
+            color: #e65100;
+            font-size: 13px;
+        }
+
+        .diagnosis-note strong {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .report-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 32px;
+        }
+
+        .action-btn {
+            flex: 1;
+            min-width: 150px;
+            padding: 14px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .print-btn {
+            background: linear-gradient(135deg, #6366f1 0%, #a78bfa 50%, #ec4899 100%);
+            color: white;
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .print-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 32px rgba(99, 102, 241, 0.4);
+        }
+
+        .new-diagnosis-btn {
+            background: linear-gradient(135deg, #2ed573, #06b6d4);
+            color: white;
+            border: none;
+            box-shadow: 0 4px 15px rgba(46, 213, 115, 0.3);
+        }
+
+        .new-diagnosis-btn:hover {
+            background: linear-gradient(135deg, #2ed573, #06b6d4);
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(46, 213, 115, 0.4);
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, #ffa502, #ff4757);
+            color: white;
+            border: none;
+            box-shadow: 0 4px 15px rgba(255, 165, 2, 0.3);
+        }
+
+        .download-btn:hover {
+            background: linear-gradient(135deg, #ffa502, #ff4757);
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(255, 165, 2, 0.4);
+        }
+
+        .history-btn {
+            background: linear-gradient(135deg, #8b5cf6, #a78bfa);
+            color: white;
+            border: none;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+        }
+
+        .history-btn:hover {
+            background: linear-gradient(135deg, #8b5cf6, #a78bfa);
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(139, 92, 246, 0.4);
+        }
+
+        @media print {
+            .top-header,
+            .sidebar,
+            .report-actions {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .dashboard-container {
+                display: block;
+            }
+
+            .report-section-card {
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+
+    <script>
+        // Print functionality is handled by window.print()
+        // Download is now handled by direct link to /download/<id>
+        // History view is handled by direct link to /history
+    </script>
+</body>
+</html>
+
+            <!-- Medical Notes Section -->
+            <div class="report-section">
+                <div class="section-title">
+                    <span class="title-text">⚠️ IMPORTANT RECOMMENDATION</span>
+                    <div class="title-underline"></div>
+                </div>
+                
+                <div class="recommendation-box">
+                    <p>🏥 <strong>This is an AI-assisted diagnosis only.</strong> Please consult with a qualified medical professional for confirmation and appropriate treatment. Do not self-medicate based on this report.</p>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="report-actions">
+                <a href="/" class="btn-new-diagnosis">
+                    <span class="btn-icon">➕</span>
+                    NEW DIAGNOSIS
+                </a>
+                <button class="btn-print" onclick="window.print()">
+                    <span class="btn-icon">🖨️</span>
+                    PRINT REPORT
+                </button>
+            </div>
+
+            <!-- Footer -->
+            <footer class="medical-footer">
+                <div class="footer-divider"></div>
+                <p>Made by Shahmir Abbasi & Adnan Khattak</p>
+                <p class="footer-note">© 2026 Medical AI Diagnostic Center | Confidential - For Medical Professionals Only</p>
+            </footer>
+        </div>
+    </div>
+</body>
+</html>

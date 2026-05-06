@@ -1,0 +1,33 @@
+[
+  {
+    "id": "c9c1174e-2a6e-4376-9500-154bf23587af",
+    "patient_name": "Unknown",
+    "patient_age": "N/A",
+    "patient_gender": "N/A",
+    "symptoms": [
+      "fever",
+      "cough"
+    ],
+    "symptoms_display": "fever, cough",
+    "other_symptoms": "",
+    "algorithm": "bfs",
+    "result": "Predicted Disease: Flu",
+    "date": "May 06, 2026 at 11:33 PM",
+    "timestamp": "2026-05-06T23:33:26.522210"
+  },
+  {
+    "id": "0614a798-a52b-4001-89ce-5369df713784",
+    "patient_name": "adnan",
+    "patient_age": "21",
+    "patient_gender": "Male",
+    "symptoms": [
+      "fever"
+    ],
+    "symptoms_display": "fever",
+    "other_symptoms": "",
+    "algorithm": "BFS",
+    "result": "Possible Diseases: Flu, Malaria, COVID-19, Typhoid, Dengue, Pneumonia",
+    "date": "May 06, 2026 at 11:44 PM",
+    "timestamp": "2026-05-06T23:44:31.578079"
+  }
+]

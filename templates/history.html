@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagnosis History</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-hospital"></i>
+                    <span>MedCare</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/" class="nav-item">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="/history" class="nav-item active">
+                    <i class="fas fa-history"></i>
+                    <span>History</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Top Header Bar -->
+            <header class="top-header">
+                <div class="header-left">
+                    <button class="menu-toggle"><i class="fas fa-bars"></i></button>
+                    <h2>Diagnosis History</h2>
+                </div>
+                <div class="header-right">
+                    <span class="ai-badge">🤖 DR. AI</span>
+                    <a href="/" class="back-link">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </a>
+                </div>
+            </header>
+
+            <!-- History Content -->
+            <div class="dashboard-content history-view">
+                <!-- History Header -->
+                <div class="history-header-card">
+                    <div class="history-header-icon">
+                        <i class="fas fa-history"></i>
+                    </div>
+                    <div class="history-header-info">
+                        <h1>Diagnosis History</h1>
+                        <p>View all previous diagnosis reports</p>
+                    </div>
+                </div>
+
+                {% if history %}
+                    <!-- History List -->
+                    <div class="history-list">
+                        {% for diagnosis in history %}
+                        <div class="history-item">
+                            <div class="history-item-header">
+                                <div class="patient-info">
+                                    <h3>{{ diagnosis.patient_name }}</h3>
+                                    <p>{{ diagnosis.patient_age }} years old • {{ diagnosis.patient_gender }}</p>
+                                </div>
+                                <div class="diagnosis-meta">
+                                    <span class="algorithm-badge">{{ diagnosis.algorithm }}</span>
+                                    <span class="date-badge">{{ diagnosis.date }}</span>
+                                </div>
+                            </div>
+
+                            <div class="history-item-content">
+                                <div class="symptoms-preview">
+                                    <strong>Symptoms:</strong>
+                                    <span>{{ diagnosis.symptoms_display[:100] }}{% if diagnosis.symptoms_display|length > 100 %}...{% endif %}</span>
+                                </div>
+
+                                <div class="result-preview">
+                                    <strong>Result:</strong>
+                                    <span>{{ diagnosis.result[:150] }}{% if diagnosis.result|length > 150 %}...{% endif %}</span>
+                                </div>
+                            </div>
+
+                            <div class="history-item-actions">
+                                <a href="/download/{{ diagnosis.id }}" class="action-btn download-btn">
+                                    <i class="fas fa-download"></i> Download
+                                </a>
+                                <button class="action-btn view-btn" onclick="viewDetails('{{ diagnosis.id }}')">
+                                    <i class="fas fa-eye"></i> View Details
+                                </button>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <!-- Empty State -->
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-file-medical-alt"></i>
+                        </div>
+                        <h3>No Diagnosis History</h3>
+                        <p>You haven't performed any diagnoses yet. Start by creating your first diagnosis report.</p>
+                        <a href="/" class="primary-btn">Create First Diagnosis</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Details -->
+    <div id="detailsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Detailed Diagnosis Report</h2>
+                <span class="close-btn" onclick="closeModal()">&times;</span>
+            </div>
+            <div id="modalBody" class="modal-body">
+                <!-- Details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .back-link {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #6366f1, #ec4899);
+            color: white;
+            text-decoration: none;
+            font-weight: 700;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.3s;
+            border: none;
+        }
+
+        .back-link:hover {
+            transform: translateX(-4px);
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+        }
+
+        .history-view {
+            max-width: 1200px;
+        }
+
+        .history-header-card {
+            background: linear-gradient(135deg, #6366f1 0%, #a78bfa 50%, #ec4899 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            margin-bottom: 32px;
+            box-shadow: 0 8px 32px rgba(99, 102, 241, 0.3);
+        }
+
+        .history-header-icon {
+            font-size: 48px;
+            opacity: 0.9;
+        }
+
+        .history-header-info h1 {
+            font-size: 28px;
+            margin-bottom: 4px;
+        }
+
+        .history-header-info p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .history-item {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .history-item:hover {
+            box-shadow: 0 8px 24px rgba(99, 102, 241, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .history-item-header {
+            padding: 20px 24px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(236, 72, 153, 0.1) 100%);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .patient-info h3 {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .patient-info p {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .diagnosis-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            align-items: flex-end;
+        }
+
+        .algorithm-badge {
+            background: linear-gradient(135deg, #00d9ff, #06b6d4);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .date-badge {
+            font-size: 12px;
+            color: var(--text-secondary);
+            background: rgba(0, 0, 0, 0.05);
+            padding: 4px 8px;
+            border-radius: 8px;
+        }
+
+        .history-item-content {
+            padding: 20px 24px;
+        }
+
+        .symptoms-preview,
+        .result-preview {
+            margin-bottom: 12px;
+        }
+
+        .symptoms-preview strong,
+        .result-preview strong {
+            color: var(--text-primary);
+            font-weight: 600;
+            margin-right: 8px;
+        }
+
+        .symptoms-preview span,
+        .result-preview span {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .history-item-actions {
+            padding: 16px 24px;
+            background: rgba(248, 250, 252, 0.5);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 12px;
+        }
+
+        .action-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, #6366f1, #a78bfa);
+            color: white;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .view-btn {
+            background: linear-gradient(135deg, #2ed573, #06b6d4);
+            color: white;
+        }
+
+        .view-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(46, 213, 115, 0.3);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 80px 40px;
+            background: white;
+            border-radius: 16px;
+            border: 2px dashed var(--border-color);
+        }
+
+        .empty-icon {
+            font-size: 64px;
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-size: 24px;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+        }
+
+        .empty-state p {
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .primary-btn {
+            background: linear-gradient(135deg, #6366f1, #ec4899);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s;
+        }
+
+        .primary-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .close-btn {
+            font-size: 28px;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+
+        .close-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        @media (max-width: 768px) {
+            .history-item-header {
+                flex-direction: column;
+                gap: 12px;
+                align-items: flex-start;
+            }
+
+            .diagnosis-meta {
+                align-items: flex-start;
+            }
+
+            .history-item-actions {
+                flex-direction: column;
+            }
+
+            .modal-content {
+                width: 95%;
+                margin: 10% auto;
+            }
+        }
+    </style>
+
+    <script>
+        async function viewDetails(diagnosisId) {
+            try {
+                const response = await fetch('/api/history');
+                const history = await response.json();
+                const diagnosis = history.find(d => d.id === diagnosisId);
+
+                if (diagnosis) {
+                    const modalBody = document.getElementById('modalBody');
+                    modalBody.innerHTML = `
+                        <div class="report-section-card">
+                            <div class="report-card-header">
+                                <h2><i class="fas fa-user-circle"></i> Patient Information</h2>
+                            </div>
+                            <div class="report-card-body">
+                                <div class="info-grid-2col">
+                                    <div class="info-item">
+                                        <span class="info-label">Patient Name</span>
+                                        <span class="info-value">${diagnosis.patient_name}</span>
+                                    </div>
+                                    <div class="info-item">
+                                        <span class="info-label">Age</span>
+                                        <span class="info-value">${diagnosis.patient_age} years old</span>
+                                    </div>
+                                    <div class="info-item">
+                                        <span class="info-label">Gender</span>
+                                        <span class="info-value">${diagnosis.patient_gender}</span>
+                                    </div>
+                                    <div class="info-item">
+                                        <span class="info-label">Report Date</span>
+                                        <span class="info-value">${diagnosis.date}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="report-section-card">
+                            <div class="report-card-header">
+                                <h2><i class="fas fa-symptoms"></i> Reported Symptoms</h2>
+                            </div>
+                            <div class="report-card-body">
+                                <div class="symptoms-display">
+                                    ${diagnosis.symptoms.map(symptom => `
+                                        <div class="symptom-item">
+                                            <i class="fas fa-check-circle"></i>
+                                            <span>${symptom.charAt(0).toUpperCase() + symptom.slice(1)}</span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="report-section-card">
+                            <div class="report-card-header">
+                                <h2><i class="fas fa-cog"></i> Analysis Method</h2>
+                            </div>
+                            <div class="report-card-body">
+                                <div class="algorithm-display">
+                                    <div class="algo-badge">
+                                        <i class="fas fa-brain"></i>
+                                        <span>${diagnosis.algorithm}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="report-section-card diagnosis-result-card">
+                            <div class="report-card-header">
+                                <h2><i class="fas fa-stethoscope"></i> Diagnosis Results</h2>
+                            </div>
+                            <div class="report-card-body">
+                                <div class="diagnosis-result-box">
+                                    <div class="diagnosis-icon">
+                                        <i class="fas fa-check"></i>
+                                    </div>
+                                    <div class="diagnosis-content">
+                                        <p class="diagnosis-result-text">${diagnosis.result}</p>
+                                        <div class="result-status">
+                                            <span class="status-badge success">
+                                                <i class="fas fa-check-circle"></i> Analysis Complete
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+
+                    document.getElementById('detailsModal').style.display = 'block';
+                }
+            } catch (error) {
+                alert('Error loading diagnosis details');
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('detailsModal').style.display = 'none';
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('detailsModal');
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
